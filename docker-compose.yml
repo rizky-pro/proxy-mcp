@@ -1,0 +1,33 @@
+services:
+  gateway:
+    build: .
+    restart: unless-stopped
+    environment:
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN}
+      - MCP_CONFIG=/config/config.toml
+      - HOST=0.0.0.0
+      - PORT=3000
+    volumes:
+      - ${HOME}/.vibe/config.toml:/config/config.toml:ro
+    networks:
+      - mcp
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks:
+      - mcp
+    environment:
+      - MCP_DOMAIN=${MCP_DOMAIN}
+
+networks:
+  mcp:
+
+volumes:
+  caddy_data:

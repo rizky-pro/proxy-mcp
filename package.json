@@ -1,0 +1,14 @@
+{
+  "name": "mcp-hetzner-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aggregates MCP servers from a vibe config.toml (stdio + http) and exposes them as a single streamable-HTTP MCP endpoint for cloud Vibe sessions.",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "smol-toml": "^1.3.1"
+  }
+}

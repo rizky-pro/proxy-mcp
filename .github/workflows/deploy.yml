@@ -1,0 +1,30 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH agent (secret tidak pernah di-echo)
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
+
+      - name: Add Hetzner host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ vars.HETZNER_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy ke Hetzner
+        env:
+          HOST: ${{ vars.HETZNER_HOST }}
+          USER: ${{ vars.HETZNER_USER }}
+        run: |
+          rsync -az --delete --exclude .git --exclude .env ./ "$USER@$HOST:/opt/proxy-mcp/"
+          ssh "$USER@$HOST" 'cd /opt/proxy-mcp && docker compose up -d --build'
